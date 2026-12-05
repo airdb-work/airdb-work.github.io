@@ -1,0 +1,42 @@
+---
+// Import necessary modules and utilities
+import { Image } from "astro:assets";
+import { formatDate } from "@utils/utils";
+import type { CollectionEntry } from "astro:content";
+import { getEntrySlug } from "../../../lib/content";
+
+const { blogEntry, recentBlogLocale = "" } = Astro.props;
+
+interface Props {
+  blogEntry: CollectionEntry<"blog">;
+  recentBlogLocale?: string;
+}
+---
+
+<a
+  class="group block rounded-xl ring-zinc-500 transition duration-300 outline-none focus-visible:ring dark:ring-zinc-200 dark:focus:outline-none"
+  href={recentBlogLocale !== ""
+    ? `/${recentBlogLocale}/blog/${getEntrySlug(blogEntry).replace(/^zh-cn\//, "en/")}/`
+    : `/blog/${getEntrySlug(blogEntry)}/`}
+  data-astro-prefetch
+>
+  <div>
+    <Image
+      class="aspect-video rounded-xl"
+      src={blogEntry.data.cardImage}
+      alt={blogEntry.data.cardImageAlt}
+      draggable={"false"}
+      format={"avif"}
+    />
+    <!-- The title of the blog post -->
+    <h3
+      class="mt-2 text-lg font-medium text-balance text-neutral-800 group-hover:text-orange-400 dark:text-neutral-300 dark:group-hover:text-neutral-50"
+    >
+      {blogEntry.data.title}
+    </h3>
+    <!-- The formatted publication date of the blog post -->
+    <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
+      {formatDate(blogEntry.data.pubDate)}
+    </p>
+  </div></a
+>

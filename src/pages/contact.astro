@@ -1,0 +1,38 @@
+---
+// Import the necessary components
+import MainLayout from "@/layouts/MainLayout.astro";
+import ContactSection from "@components/sections/misc/ContactSection.astro";
+import { SITE } from "@data/constants";
+import AnnouncementBanner from "@components/ui/banners/AnnouncementBanner.astro";
+
+const pageTitle: string = `Contact | ${SITE.title}`;
+---
+
+<!--Utilizing MainLayout for the outer layout of the page, and defining meta for SEO purposes-->
+<MainLayout
+  title={pageTitle}
+  structuredData={{
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": "https://airdb.com/contact",
+    url: "https://airdb.com/contact",
+    name: `Contact Us | ${SITE.title}`,
+    description:
+      "Have questions or want to discuss a project? Reach out, and let's craft the perfect solution with our products and services.",
+    isPartOf: {
+      "@type": "WebSite",
+      url: "https://airdb.com",
+      name: SITE.title,
+      description: SITE.description_short,
+    },
+    inLanguage: "en-US",
+  }}
+>
+  <ContactSection />
+
+  <AnnouncementBanner
+    btnId="dismiss-button"
+    btnTitle="Explore Airdb on GitHub"
+    url="https://github.com/airdb"
+  />
+</MainLayout>

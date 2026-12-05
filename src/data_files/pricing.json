@@ -1,0 +1,60 @@
+{
+  "title": "Simple, Transparent Pricing",
+  "subTitle": "Boost efficiency with Airdb's clear, value-driven plans.",
+  "thirdOption": "Need something bigger?",
+  "btnText": "Get a Custom Quote",
+  "plans": [
+    {
+      "name": "Basic Service",
+      "description": "Best for individuals and small teams getting started",
+      "price": "99",
+      "cents": ".00",
+      "billingFrequency": "USD / monthly",
+      "features": [
+        "Standard support",
+        "One-stop corporate IT services",
+        "Website hosting solution",
+        "Access to core AI tools",
+        "Community forum access"
+      ],
+      "purchaseBtnTitle": "Discuss this plan",
+      "purchaseLink": "/contact",
+      "highlight": false
+    },
+    {
+      "name": "Growth Plan",
+      "description": "Best for growing teams that need dedicated AI and data support",
+      "price": "349",
+      "cents": ".00",
+      "billingFrequency": "USD / monthly",
+      "features": [
+        "Priority support",
+        "Dedicated AI copilot workspace",
+        "Data pipeline integration",
+        "Monthly performance & usage reports",
+        "Up to 5 team seats included"
+      ],
+      "purchaseBtnTitle": "Discuss this plan",
+      "purchaseLink": "/contact",
+      "highlight": true,
+      "badge": "Best value"
+    },
+    {
+      "name": "Professional Technical Adviser",
+      "description": "Best for large scale uses",
+      "price": "999",
+      "cents": ".00",
+      "billingFrequency": "USD / monthly",
+      "features": [
+        "Premium priority support",
+        "CTO/CIO/CISO/DPO as a service",
+        "Exclusive content & deals",
+        "High-level security & compliance technical solutions",
+        "Unlimited team seats"
+      ],
+      "purchaseBtnTitle": "Discuss this plan",
+      "purchaseLink": "/contact",
+      "highlight": false
+    }
+  ]
+}

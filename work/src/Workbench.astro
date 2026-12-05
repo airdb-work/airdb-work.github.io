@@ -1,0 +1,117 @@
+---
+import "./work.css";
+const { lang } = Astro.props as { lang: "en" | "zh-CN" };
+const zh = lang === "zh-CN";
+const title = zh ? "airdb work｜不止回答，把事做完" : "airdb work | AI that does the work";
+const description = zh ? "airdb work 是为具体任务而设计的 AI 工作台。无需登录，体验公开示例。" : "A workspace for turning tasks into useful deliverables. Explore the public demo without signing in.";
+const home = zh ? "/zh-cn/" : "/";
+const t = zh ? {
+  skip: "跳到内容", nav: "查看工作台", public: "公开预览 · 无需登录",
+  line1: "不止回答，", line2: "把事做完。",
+  intro: "一个以交付物为中心的 AI 工作台。从一个任务开始，把资料、执行步骤和可用的结果放在同一个地方。",
+  start: "体验示例", note: "当前为交互原型，不调用 AI，也不上传数据。",
+  desk: "任务工作台", examples: "示例任务", steps: "工作步骤", output: "交付物预览", copy: "复制交付物", copied: "已复制", failed: "复制不可用，请手动选中文字。",
+  footer: "airdb work · 公开预览",
+} : {
+  skip: "Skip to content", nav: "Explore workspace", public: "PUBLIC PREVIEW · NO SIGN-IN",
+  line1: "Beyond answers.", line2: "Get work done.",
+  intro: "A workspace built around the deliverable. Start with a task and keep your sources, steps, and output together.",
+  start: "Try an example", note: "Interactive prototype. No AI calls or data uploads.",
+  desk: "Task workspace", examples: "Example tasks", steps: "Work plan", output: "Deliverable preview", copy: "Copy deliverable", copied: "Copied", failed: "Copy is unavailable. Select the text to copy it.",
+  footer: "airdb work · Public preview",
+};
+const tasks = zh ? [
+  { name:"研究简报", plan:["明确问题与范围","整理资料与证据","交付可转发的简报"], heading:"供应商评估 · 一页简报", body:"建议：先安排小范围试用，再决定采购。\n\n需要验证\n• 能否导出关键数据\n• 是否支持团队权限\n• 故障响应时间与退出成本\n\n下一步：用同一份样例数据比较两家候选。"},
+  { name:"文件整理", plan:["确定字段与格式","统一命名并标记缺项","输出可核对的清单"], heading:"项目资料 · 整理清单", body:"01｜需求说明 · 已归档\n02｜数据样本 · 待补字段定义\n03｜验收记录 · 待负责人确认\n\n下一步：先补字段定义，再提交验收。"},
+  { name:"流程规划", plan:["明确交付边界","拆分任务与负责人","列出验收条件"], heading:"发布计划 · 第一周", body:"周一：确认范围和负责人\n周三：完成最小可用版本\n周五：复核演示与回滚方案\n\n验收：负责人能按清单独立完成一次发布。"},
+] : [
+  { name:"Research brief", plan:["Define the question and scope","Organize sources and evidence","Deliver a shareable brief"], heading:"Vendor evaluation · One-page brief", body:"Recommendation: Run a small pilot before purchasing.\n\nWhat to verify\n• Export of key data\n• Team-level permissions\n• Incident response and exit costs\n\nNext: Test both candidates with the same sample data."},
+  { name:"Organize files", plan:["Choose fields and format","Normalize names and flag gaps","Produce a reviewable checklist"], heading:"Project files · Review checklist", body:"01 | Requirements · Filed\n02 | Sample data · Field definitions missing\n03 | Acceptance notes · Awaiting owner review\n\nNext: Confirm field definitions before sign-off."},
+  { name:"Plan a workflow", plan:["Define the deliverable","Assign tasks and owners","Set acceptance criteria"], heading:"Release plan · Week one", body:"Monday: Confirm scope and owners\nWednesday: Finish the smallest usable version\nFriday: Review the demo and rollback plan\n\nAcceptance: An owner can complete a release using the checklist."},
+];
+const site = Astro.site!;
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content={description} />
+  <meta property="og:title" content={title} />
+  <meta property="og:type" content="website" />
+  <meta property="og:description" content={description} />
+  <link rel="canonical" href={new URL(home, site)} />
+  <link rel="alternate" hreflang="en" href={new URL("/", site)} />
+  <link rel="alternate" hreflang="zh-CN" href={new URL("/zh-cn/", site)} />
+  <link rel="icon" type="image/svg+xml" href="/work-mark.svg" />
+  <title>{title}</title>
+</head>
+<body>
+  <a class="skip" href="#main">{t.skip}</a>
+  <header class="site-header">
+    <a class="wordmark" href={home}><img src="/work-mark.svg" width="33" height="33" alt="" />airdb <span>work</span></a>
+    <nav aria-label={zh ? "首页导航" : "Homepage navigation"}>
+      <a href="#workspace">{t.nav}</a>
+      <a href={zh ? "/" : "/zh-cn/"} hreflang={zh ? "en" : "zh-CN"} lang={zh ? "en" : "zh-CN"}>{zh ? "EN" : "简体中文"}</a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="hero">
+      <p class="eyebrow"><span></span>{t.public}</p>
+      <h1>{t.line1}<br /><em>{t.line2}</em></h1>
+      <p class="intro">{t.intro}</p>
+      <a class="start" href="#workspace">{t.start} <span aria-hidden="true">↓</span></a>
+    </section>
+    <section id="workspace" class="workspace" aria-labelledby="workspace-title" data-workspace data-copied={t.copied} data-failed={t.failed}>
+      <div class="workspace-header"><h2 id="workspace-title">{t.desk}</h2><p>{t.note}</p></div>
+      <div class="workspace-body">
+        <aside aria-label={t.examples}>
+          <h3>{t.examples}</h3>
+          <div class="task-buttons">
+            {tasks.map((task, i) => <button type="button" aria-pressed={i === 0 ? "true" : "false"} aria-controls={`task-${i}`} data-task={i}><span>{String(i + 1).padStart(2,"0")}</span>{task.name}</button>)}
+          </div>
+        </aside>
+        <div class="panels">
+          {tasks.map((task, i) => <article id={`task-${i}`} data-panel hidden={i !== 0}>
+            <div class="plan"><h3>{t.steps}</h3><ol>{task.plan.map((step) => <li>{step}</li>)}</ol></div>
+            <div class="output"><h3>{t.output}</h3><h4 data-heading>{task.heading}</h4><p data-body>{task.body}</p>
+              <button type="button" class="copy" data-copy>{t.copy}</button></div>
+          </article>)}
+          <p class="sr-only" data-status role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>{t.footer}</footer>
+  <script>
+    const root = document.querySelector<HTMLElement>("[data-workspace]");
+    if (root) {
+      const status = root.querySelector<HTMLElement>("[data-status]");
+      const buttons = root.querySelectorAll<HTMLButtonElement>("[data-task]");
+      const panels = root.querySelectorAll<HTMLElement>("[data-panel]");
+      for (const [i, button] of Array.from(buttons).entries()) {
+        button.addEventListener("click", () => {
+          buttons.forEach((node, index) => node.setAttribute("aria-pressed", String(index === i)));
+          panels.forEach((panel, index) => panel.hidden = index !== i);
+          if (status) status.textContent = panels[i].querySelector("[data-heading]")?.textContent ?? "";
+        });
+      }
+      for (const button of root.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+        button.addEventListener("click", async () => {
+          const panel = button.closest("[data-panel]");
+          const value = ["[data-heading]", "[data-body]"].map((selector) => panel?.querySelector(selector)?.textContent?.trim()).join("\n\n");
+          try {
+            await navigator.clipboard.writeText(value);
+            const label = button.textContent;
+            button.textContent = root.dataset.copied ?? "";
+            if (status) status.textContent = root.dataset.copied ?? "";
+            window.setTimeout(() => { button.textContent = label; }, 1800);
+          } catch {
+            if (status) status.textContent = root.dataset.failed ?? "";
+          }
+        });
+      }
+    }
+  </script>
+</body>
+</html>
