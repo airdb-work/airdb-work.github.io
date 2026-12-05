@@ -12,7 +12,7 @@
     "test": "node --test work/check-work.test.mjs",
     "check:site": "node --test work/check-work.test.mjs",
     "test:legacy": "node --test tests/*.test.mjs",
-    "build:legacy": "astro check && astro build && node process-html.mjs"
+    "build:legacy": "astro check && astro build --outDir ./dist-legacy && node process-html.mjs ./dist-legacy"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",

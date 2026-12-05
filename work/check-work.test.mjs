@@ -6,7 +6,7 @@ for (const [path, lang, expected, link] of [
   ["index.html", "en", "Get work done.", 'href="/zh-cn/"'],
   ["zh-cn/index.html", "zh-CN", "把事做完。", 'href="/"'],
 ]) test(`public page: ${lang}`, () => {
-  const html = readFileSync(`dist-work/${path}`, "utf8");
+  const html = readFileSync(`dist/${path}`, "utf8");
   assert.ok(html.includes(`lang="${lang}"`));
   assert.ok(html.includes(expected));
   assert.ok(html.includes("<title>airdb work"));
@@ -19,8 +19,8 @@ for (const [path, lang, expected, link] of [
   assert.ok(!/airdb\.com|mailto:|<form\b|type="password"/i.test(html));
 });
 test("legacy content and assets are not published", () => {
-  assert.ok(existsSync("dist-work/work-mark.svg"));
+  assert.ok(existsSync("dist/work-mark.svg"));
   for (const path of ["about","blog","products","solutions","docs","social.webp","chat-on-whatsapp.png","CNAME"]) {
-    assert.ok(!existsSync(`dist-work/${path}`), path);
+    assert.ok(!existsSync(`dist/${path}`), path);
   }
 });

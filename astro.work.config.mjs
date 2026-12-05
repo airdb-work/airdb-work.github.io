@@ -3,6 +3,6 @@ export default defineConfig({
   site: process.env.AIRDB_WORK_SITE_URL || "https://airdb-work.github.io",
   srcDir: "./work/src",
   publicDir: "./work/public",
-  outDir: "./dist-work",
+  outDir: "./dist",
   output: "static",
 });

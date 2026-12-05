@@ -3,7 +3,7 @@ import { globby } from 'globby'
 import { minify } from 'html-minifier-terser'
 
 // Get all HTML files from the output directory
-const path = './dist'
+const path = process.argv[2] ?? './dist-legacy'
 const files = await globby(`${path}/**/*.html`)
 
 await Promise.all(

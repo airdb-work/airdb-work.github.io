@@ -23,3 +23,5 @@ pnpm-debug.log*
 
 # airdb work static build
 dist-work/
+
+dist-legacy/
