@@ -10,7 +10,10 @@ for (const [path, lang, expected, link, defaultTask] of [
   assert.ok(html.includes(`lang="${lang}"`));
   assert.match(html, /<h1 id="opening-title"[^>]*>/);
   assert.ok(html.includes(expected));
-  assert.ok(html.includes('src="/ark-1536.webp"'));
+  assert.ok(html.includes('src="/ark-warning.webp"'));
+  assert.equal((html.match(/data-chapter="[0-4]"/g) ?? []).length, 5);
+  const scenes = Array.from(html.matchAll(/data-src="\/ark-([a-z]+)\.webp"/g), (match) => match[1]);
+  assert.deepEqual(scenes, ["warning", "building", "boarding", "breaking", "renewal"]);
   assert.match(html, /class="start" href="#workspace"/);
   assert.ok(html.includes("<title>airdb work"));
   assert.ok(html.includes(">airdb <span>work</span>"));
@@ -31,8 +34,10 @@ test("legacy content and assets are not published", () => {
   }
 });
 
-test("responsive ark artwork is published", () => {
-  for (const width of [768, 1536]) {
-    assert.ok(existsSync(`dist/ark-${width}.webp`));
+test("all five ark scenes are published as WebP", () => {
+  for (const scene of ["warning", "building", "boarding", "breaking", "renewal"]) {
+    const image = readFileSync(`dist/ark-${scene}.webp`);
+    assert.equal(image.toString("ascii", 0, 4), "RIFF");
+    assert.equal(image.toString("ascii", 8, 12), "WEBP");
   }
 });

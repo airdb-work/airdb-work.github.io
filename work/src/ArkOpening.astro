@@ -1,4 +1,6 @@
 ---
+import ArkScenes from "./ArkScenes.astro";
+
 interface Props {
   lang: "en" | "zh-CN";
   intro: string;
@@ -14,17 +16,7 @@ const story = zh
 ---
 
 <section class="opening" lang={lang} aria-labelledby="opening-title">
-  <div class="scene" aria-hidden="true">
-    <img
-      src="/ark-1536.webp"
-      srcset="/ark-768.webp 768w, /ark-1536.webp 1536w"
-      sizes="(max-width: 740px) calc(100vw - 36px), (max-width: 1176px) 72vw, 806px"
-      width="1536"
-      height="1024"
-      alt=""
-      fetchpriority="high"
-    />
-  </div>
+  <ArkScenes lang={lang} />
 
   <div class="copy-block">
     <h1 id="opening-title">{title[0]} <span>{title[1]}</span></h1>
@@ -54,28 +46,6 @@ const story = zh
     overflow: hidden;
     background: var(--night);
     color: var(--light);
-  }
-
-  .scene {
-    position: absolute;
-    inset: 0 0 0 28%;
-    overflow: hidden;
-  }
-
-  .scene::after {
-    position: absolute;
-    inset: 0;
-    content: "";
-    background: linear-gradient(90deg, var(--night), transparent 58%);
-  }
-
-  .scene img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: right center;
-    transform-origin: 76% 12%;
   }
 
   .copy-block {
@@ -148,32 +118,11 @@ const story = zh
     outline-color: var(--gold);
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .scene img {
-      animation: approach 4.5s cubic-bezier(0.2, 0.5, 0.35, 1) both;
-    }
-  }
-
-  @keyframes approach {
-    from { transform: scale(1); }
-    to { transform: scale(1.06); }
-  }
-
   @media (max-width: 740px) {
     .opening {
       min-height: 0;
       margin-top: 18px;
       border-radius: 15px;
-    }
-
-    .scene {
-      position: relative;
-      inset: auto;
-      aspect-ratio: 3 / 2;
-    }
-
-    .scene::after {
-      background: linear-gradient(0deg, var(--night), transparent 36%);
     }
 
     .copy-block {

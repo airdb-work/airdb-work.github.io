@@ -7,17 +7,18 @@ const zh = lang === "zh-CN";
 const title = zh ? "airdb work｜不止回答，把事做完" : "airdb work | AI that does the work";
 const description = zh ? "airdb work 是为具体任务而设计的 AI 工作台。无需登录，体验公开示例。" : "A workspace for turning tasks into useful deliverables. Explore the public demo without signing in.";
 const home = zh ? "/zh-cn/" : "/";
+const sectionName = "Landing";
 const t = zh ? {
-  skip: "跳到内容", nav: "查看工作台",
+  skip: "跳到内容",
   intro: "从一个共同目标出发。在同一个 AI 工作台里，汇集资料、推进任务、交付成果。",
   start: "拯救世界", note: "日拱一卒，快乐工作",
-  desk: "任务工作台", examples: "示例任务", steps: "工作步骤", output: "交付物预览", copy: "复制交付物", copied: "已复制", failed: "复制不可用，请手动选中文字。",
+  examples: "示例任务", steps: "工作步骤", output: "交付物预览", copy: "复制交付物", copied: "已复制", failed: "复制不可用，请手动选中文字。",
   footer: "airdb work · airdb®",
 } : {
-  skip: "Skip to content", nav: "Explore workspace",
+  skip: "Skip to content",
   intro: "Start with a shared goal. Bring the sources, steps, and deliverable together in one AI workspace.",
   start: "Save the world", note: "Make a little progress every day. Enjoy the work.",
-  desk: "Task workspace", examples: "Example tasks", steps: "Work plan", output: "Deliverable preview", copy: "Copy deliverable", copied: "Copied", failed: "Copy is unavailable. Select the text to copy it.",
+  examples: "Example tasks", steps: "Work plan", output: "Deliverable preview", copy: "Copy deliverable", copied: "Copied", failed: "Copy is unavailable. Select the text to copy it.",
   footer: "airdb work · airdb®",
 };
 const tasks = zh ? [
@@ -111,14 +112,14 @@ const site = Astro.site!;
   <header class="site-header">
     <a class="wordmark" href={home}><img src="/work-mark.svg" width="33" height="33" alt="" />airdb <span>work</span></a>
     <nav aria-label={zh ? "首页导航" : "Homepage navigation"}>
-      <a href="#workspace">{t.nav}</a>
+      <a href="#workspace">{sectionName}</a>
       <a href={zh ? "/" : "/zh-cn/"} hreflang={zh ? "en" : "zh-CN"} lang={zh ? "en" : "zh-CN"}>{zh ? "EN" : "简体中文"}</a>
     </nav>
   </header>
   <main id="main">
     <ArkOpening lang={lang} intro={t.intro} start={t.start} />
     <section id="workspace" class="workspace" aria-labelledby="workspace-title" data-workspace data-copied={t.copied} data-failed={t.failed}>
-      <div class="workspace-header"><h2 id="workspace-title">{t.desk}</h2><p>{t.note}</p></div>
+      <div class="workspace-header"><h2 id="workspace-title">{sectionName}</h2><p>{t.note}</p></div>
       <ExampleRoles lang={lang} />
       <div class="workspace-body">
         <aside aria-label={t.examples}>

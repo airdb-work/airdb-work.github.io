@@ -1,0 +1,300 @@
+---
+interface Props {
+  lang: "en" | "zh-CN";
+}
+
+const zh = Astro.props.lang === "zh-CN";
+const scenes = [
+  {
+    file: "warning",
+    title: zh ? "预警" : "Warning",
+    alt: zh ? "洪水来临前，Noah 独自站在山坡上，仰望乌云间落下的一束光。"
+      : "Before the flood, Noah stands alone on a hillside looking up at a shaft of light through the storm clouds.",
+  },
+  {
+    file: "building",
+    title: zh ? "造船" : "Building",
+    alt: zh ? "Noah 和工匠们搬运歌斐木，建造一艘三层方舟。"
+      : "Noah and the builders haul gopher wood to a three-deck ark under construction.",
+  },
+  {
+    file: "boarding",
+    title: zh ? "登船" : "Boarding",
+    alt: zh ? "洪水将至，Noah 一家领着成对的动物沿跳板登上方舟。"
+      : "As the storm approaches, Noah’s family leads pairs of animals up the gangway into the ark.",
+  },
+  {
+    file: "breaking",
+    title: zh ? "破浪" : "Weathering",
+    alt: zh ? "船员在暴雨中稳住风帆，方舟的船艏破开迎面的洪峰。"
+      : "The crew steadies the storm sail as the ark’s bow breaks through the oncoming wave.",
+  },
+  {
+    file: "renewal",
+    title: zh ? "新生" : "Renewal",
+    alt: zh ? "洪水退去，方舟停在亚拉腊山，家人与动物走上重新露出的土地。"
+      : "As the flood recedes, the ark comes to rest on Mount Ararat and the family and animals return to dry land.",
+  },
+];
+const play = zh ? "播放方舟故事" : "Play the ark story";
+const pause = zh ? "暂停方舟故事" : "Pause the ark story";
+---
+
+<div class="scene" role="region" aria-label={zh ? "方舟故事" : "The ark story"} data-ark-scenes>
+  <div class="frames" aria-live="off">
+    {scenes.map(({ file, alt }, index) => (
+      <img
+        src={index === 0 ? `/ark-${file}.webp` : undefined}
+        data-src={`/ark-${file}.webp`}
+        width="1536"
+        height="1024"
+        alt={alt}
+        fetchpriority={index === 0 ? "high" : undefined}
+        aria-hidden={index !== 0 ? "true" : "false"}
+      />
+    ))}
+  </div>
+  <div class="scene-controls" hidden>
+    <span class="active-title" aria-hidden="true">{scenes[0].title}</span>
+    {scenes.map(({ title }, index) => (
+      <button type="button" class="chapter" data-chapter={index} aria-current={index === 0 ? "step" : undefined}>
+        <span>{title}</span>
+      </button>
+    ))}
+    <button type="button" class="scene-playback" aria-label={play} data-play-label={play} data-pause-label={pause}>
+      <svg class="play-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+        <path d="m5 3.5 7 4.5-7 4.5z" fill="currentColor" />
+      </svg>
+      <svg class="pause-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+        <path d="M6 4v8m4-8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+  const scene = document.querySelector<HTMLElement>("[data-ark-scenes]");
+  const frames = scene?.querySelector<HTMLElement>(".frames");
+  const controls = scene?.querySelector<HTMLElement>(".scene-controls");
+  const playback = controls?.querySelector<HTMLButtonElement>(".scene-playback");
+  const activeTitle = controls?.querySelector<HTMLElement>(".active-title");
+
+  if (scene && frames && controls && playback && activeTitle) {
+    const images = Array.from(frames.querySelectorAll("img"));
+    const chapters = Array.from(controls.querySelectorAll<HTMLButtonElement>("[data-chapter]"));
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let playing = !reducedMotion.matches;
+    let visible = false;
+    let requested = 0;
+    let revision = 0;
+    let timer: number | undefined;
+
+    function schedule() {
+      window.clearTimeout(timer);
+      if (playing && visible && !document.hidden) {
+        timer = window.setTimeout(() => {
+          void show((requested + 1) % images.length);
+        }, 6500);
+      }
+    }
+
+    const show = async (index: number) => {
+      window.clearTimeout(timer);
+      requested = index;
+      const change = ++revision;
+      const image = images[index];
+      const source = image.dataset.src;
+      if (source && !image.hasAttribute("src")) image.src = source;
+
+      try {
+        await image.decode();
+      } catch {
+        if (change === revision) schedule();
+        return;
+      }
+
+      if (change !== revision) return;
+      images.forEach((frame, i) => frame.setAttribute("aria-hidden", String(i !== index)));
+      chapters.forEach((chapter, i) => {
+        if (i === index) chapter.setAttribute("aria-current", "step");
+        else chapter.removeAttribute("aria-current");
+      });
+      activeTitle.textContent = chapters[index].textContent?.trim() ?? "";
+      schedule();
+    };
+
+    const setPlayback = (next: boolean) => {
+      playing = next;
+      playback.dataset.playing = String(playing);
+      playback.setAttribute("aria-label", (playing ? playback.dataset.pauseLabel : playback.dataset.playLabel) ?? "");
+      frames.setAttribute("aria-live", playing ? "off" : "polite");
+      schedule();
+    };
+
+    chapters.forEach((chapter, index) => {
+      chapter.addEventListener("click", () => {
+        setPlayback(false);
+        void show(index);
+      });
+    });
+    playback.addEventListener("click", () => setPlayback(!playing));
+    reducedMotion.addEventListener("change", () => {
+      if (reducedMotion.matches) setPlayback(false);
+    });
+    document.addEventListener("visibilitychange", schedule);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.intersectionRatio >= 0.3;
+      schedule();
+    }, { threshold: 0.3 }).observe(scene);
+
+    setPlayback(playing);
+    controls.hidden = false;
+  }
+</script>
+
+<style>
+  .scene {
+    position: absolute;
+    inset: 0 0 0 28%;
+    overflow: hidden;
+  }
+
+  .frames,
+  .frames::after,
+  .frames img {
+    position: absolute;
+    inset: 0;
+  }
+
+  .frames::after {
+    content: "";
+    background: linear-gradient(90deg, var(--night), transparent 58%);
+  }
+
+  .frames img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right center;
+    opacity: 0;
+  }
+
+  .frames img[aria-hidden="false"] {
+    opacity: 1;
+  }
+
+  .scene-controls {
+    position: absolute;
+    right: 22px;
+    bottom: 22px;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px;
+    border: 1px solid #faf5e741;
+    border-radius: 10px;
+    background: #101e1aed;
+  }
+
+  .scene-controls button {
+    min-height: 36px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 6px;
+    color: var(--light);
+    background: transparent;
+    font-size: 12px;
+    font-weight: 650;
+  }
+
+  .scene-controls button:hover {
+    background: #faf5e726;
+  }
+
+  .scene-controls button[aria-current] {
+    color: var(--night);
+    background: var(--gold);
+  }
+
+  .scene-controls button:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: -2px;
+  }
+
+  .scene-controls button[aria-current]:focus-visible {
+    outline-color: var(--night);
+  }
+
+  .active-title {
+    display: none;
+  }
+
+  .scene-playback {
+    display: grid;
+    place-items: center;
+  }
+
+  .scene-playback .pause-icon,
+  .scene-playback[data-playing="true"] .play-icon {
+    display: none;
+  }
+
+  .scene-playback[data-playing="true"] .pause-icon {
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .frames img {
+      transition: opacity 650ms ease;
+    }
+  }
+
+  @media (max-width: 740px) {
+    .scene {
+      position: relative;
+      inset: auto;
+      aspect-ratio: 3 / 2;
+    }
+
+    .frames::after {
+      background: linear-gradient(0deg, var(--night), transparent 36%);
+    }
+
+    .scene-controls {
+      right: 12px;
+      bottom: 20px;
+    }
+
+    .active-title {
+      display: block;
+      margin-inline: 7px 3px;
+      color: var(--light);
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    .scene-controls .chapter {
+      display: grid;
+      width: 25px;
+      place-items: center;
+      padding: 0;
+    }
+
+    .chapter span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .chapter::after {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      content: "";
+    }
+  }
+</style>
