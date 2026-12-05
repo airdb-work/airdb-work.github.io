@@ -1,0 +1,204 @@
+---
+interface Props {
+  lang: "en" | "zh-CN";
+  intro: string;
+  start: string;
+}
+
+const { lang, intro, start } = Astro.props;
+const zh = lang === "zh-CN";
+const title = zh ? ["同舟，", "也同向。"] : ["One crew.", "One course."];
+const story = zh
+  ? "洪峰逼近方舟。Miriam 报水深，Barak 带人升帆，Noah 把航向交给 Caleb。Caleb 打满舵轮，整艘船迎着洪峰破浪而出。"
+  : "The flood bore down on the ark. Miriam called out the depth. Barak’s crew raised the sail. Noah gave Caleb the helm. Caleb turned the wheel, and together they took the ark through the wave.";
+---
+
+<section class="opening" lang={lang} aria-labelledby="opening-title">
+  <div class="scene" aria-hidden="true">
+    <img
+      src="/ark-1536.webp"
+      srcset="/ark-768.webp 768w, /ark-1536.webp 1536w"
+      sizes="(max-width: 740px) calc(100vw - 36px), (max-width: 1176px) 72vw, 806px"
+      width="1536"
+      height="1024"
+      alt=""
+      fetchpriority="high"
+    />
+  </div>
+
+  <div class="copy-block">
+    <h1 id="opening-title">{title[0]} <span>{title[1]}</span></h1>
+    <p class="story">{story}</p>
+    <p class="intro">{intro}</p>
+    <a class="start" href="#workspace">
+      {start}
+      <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+        <path d="M2.75 8h10.5m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </a>
+  </div>
+</section>
+
+<style>
+  .opening {
+    --night: #101e1a;
+    --light: #faf5e7;
+    --gold: #edbe82;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    min-height: 550px;
+    margin: 28px 0 32px;
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--night);
+    color: var(--light);
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0 0 0 28%;
+    overflow: hidden;
+  }
+
+  .scene::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background: linear-gradient(90deg, var(--night), transparent 58%);
+  }
+
+  .scene img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: right center;
+    transform-origin: 76% 12%;
+  }
+
+  .copy-block {
+    position: relative;
+    width: 49%;
+    padding: 50px clamp(36px, 5vw, 68px);
+    padding-right: 0;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(46px, 6.1vw, 88px);
+    font-weight: 740;
+    line-height: 0.99;
+    letter-spacing: -0.065em;
+  }
+
+  h1 span {
+    display: block;
+    color: var(--gold);
+  }
+
+  .opening:lang(zh-CN) h1 {
+    font-size: clamp(44px, 6.4vw, 86px);
+    line-height: 1.09;
+    letter-spacing: -0.045em;
+  }
+
+  .story,
+  .intro {
+    max-width: 33ch;
+    font-size: 16px;
+    line-height: 1.65;
+  }
+
+  .story {
+    margin: 23px 0 0;
+    color: #eee9dc;
+  }
+
+  .intro {
+    margin: 16px 0 23px;
+    color: #becdc3;
+  }
+
+  .opening:lang(zh-CN) p {
+    max-width: 22em;
+    line-height: 1.8;
+  }
+
+  .start {
+    display: inline-flex;
+    gap: 18px;
+    align-items: center;
+    min-height: 46px;
+    padding: 12px 17px;
+    border-radius: 8px;
+    background: var(--light);
+    color: var(--night);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .start:hover {
+    background: var(--gold);
+  }
+
+  .start:focus-visible {
+    outline-color: var(--gold);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .scene img {
+      animation: approach 4.5s cubic-bezier(0.2, 0.5, 0.35, 1) both;
+    }
+  }
+
+  @keyframes approach {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+  }
+
+  @media (max-width: 740px) {
+    .opening {
+      min-height: 0;
+      margin-top: 18px;
+      border-radius: 15px;
+    }
+
+    .scene {
+      position: relative;
+      inset: auto;
+      aspect-ratio: 3 / 2;
+    }
+
+    .scene::after {
+      background: linear-gradient(0deg, var(--night), transparent 36%);
+    }
+
+    .copy-block {
+      width: auto;
+      margin-top: -16px;
+      padding: 0 clamp(22px, 5vw, 36px) 28px;
+    }
+
+    h1,
+    .opening:lang(zh-CN) h1 {
+      font-size: clamp(39px, 9vw, 65px);
+    }
+
+    h1 span {
+      display: inline-block;
+    }
+
+    .story,
+    .intro {
+      max-width: 48ch;
+      font-size: 15px;
+    }
+
+    .story {
+      margin-top: 16px;
+    }
+  }
+</style>

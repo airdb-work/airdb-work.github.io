@@ -1,0 +1,330 @@
+---
+interface Props {
+  lang: "en" | "zh-CN";
+}
+
+const zh = Astro.props.lang === "zh-CN";
+const roles = zh ? [
+  {
+    title: "舵手",
+    name: "Caleb",
+    duty: "带着黄铜罗盘登船，掌舵迎向洪峰，在乱流中稳住方舟。",
+  },
+  {
+    title: "领航员",
+    name: "Miriam",
+    duty: "测量水深，观察风向和暗流，及时报出航向修正。",
+  },
+  {
+    title: "水手长",
+    name: "Barak",
+    duty: "带领甲板水手收起跳板、升起抗风帆，并组织排水和加固货物。",
+  },
+  {
+    title: "轮机和动物主管",
+    name: "Ham",
+    duty: "照料底舱的动物、加固兽栏，并维持通风和排水。",
+  },
+  {
+    title: "船长",
+    name: "Noah",
+    duty: "发起造船，决定何时收起跳板，并在洪峰到来前把掌舵交给 Caleb。",
+  },
+  {
+    title: "甲板水手",
+    duty: "按 Barak 的号令收跳板、拉紧索具，并轮班排水。",
+  },
+  {
+    title: "狮子",
+    duty: "待在底舱加固的兽栏内，由 Ham 和水手照料。",
+  },
+  {
+    title: "海鸟",
+    duty: "被放飞后，它们的去向和飞行轨迹为 Miriam 判断陆地位置提供线索。",
+  },
+] : [
+  {
+    title: "Chief Helmsman",
+    name: "Caleb",
+    duty: "Boards with his brass compass, takes the helm, and holds the ark steady as it meets the flood surge.",
+  },
+  {
+    title: "Navigator",
+    name: "Miriam",
+    duty: "Measures the depth, watches the wind and currents, and calls out course corrections.",
+  },
+  {
+    title: "Boatswain",
+    name: "Barak",
+    duty: "Leads the deck crew as they pull in the gangway, raise the storm sail, bail water, and secure the cargo.",
+  },
+  {
+    title: "Cargo Master",
+    name: "Ham",
+    duty: "Looks after the animals below deck, reinforces their pens, and keeps the ventilation and drainage working.",
+  },
+  {
+    title: "Captain",
+    name: "Noah",
+    duty: "Sets the ark in motion, calls for the gangway to come in, and gives Caleb the helm before the surge hits.",
+  },
+  {
+    title: "Deckhands",
+    duty: "Follow Barak’s orders to pull in the gangway, tighten the rigging, and take shifts bailing water.",
+  },
+  {
+    title: "Lions",
+    duty: "Stay in reinforced pens below deck, cared for by Ham and the crew.",
+  },
+  {
+    title: "Seabirds",
+    duty: "Once released, their flight paths give Miriam clues about where to look for land.",
+  },
+];
+---
+
+<section class="roles" aria-labelledby="roles-title">
+  <div class="roles-header">
+    <h3 id="roles-title">{zh ? "示例角色" : "Example roles"}</h3>
+    <div class="role-controls" hidden>
+      <button
+        type="button"
+        class="role-playback"
+        aria-controls="roles-grid"
+        aria-label={zh ? "播放自动滚动" : "Play automatic scrolling"}
+        data-play-label={zh ? "播放自动滚动" : "Play automatic scrolling"}
+        data-pause-label={zh ? "暂停自动滚动" : "Pause automatic scrolling"}
+      >
+        <svg class="play-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="m5 3.5 7 4.5-7 4.5z" fill="currentColor" />
+        </svg>
+        <svg class="pause-icon" viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="M6 4v8m4-8v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+      </button>
+      <button type="button" data-direction="-1" aria-controls="roles-grid" aria-label={zh ? "上一个角色" : "Previous role"}>
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="M10 3.5 5.5 8l4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <button type="button" data-direction="1" aria-controls="roles-grid" aria-label={zh ? "下一个角色" : "Next role"}>
+        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" aria-hidden="true">
+          <path d="M6 3.5 10.5 8 6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+  <ul class="roles-grid" id="roles-grid" aria-labelledby="roles-title" tabindex="0">
+    {roles.map((role) => (
+      <li class="role">
+        <h4>{role.title}</h4>
+        {role.name && <p class="name">{role.name}</p>}
+        <p class="duty">{role.duty}</p>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<script>
+  const track = document.querySelector<HTMLElement>("#roles-grid");
+  const controls = document.querySelector<HTMLElement>(".role-controls");
+  const previous = controls?.querySelector<HTMLButtonElement>('[data-direction="-1"]');
+  const next = controls?.querySelector<HTMLButtonElement>('[data-direction="1"]');
+  const playback = controls?.querySelector<HTMLButtonElement>(".role-playback");
+  const first = track?.children[0];
+  const second = track?.children[1];
+
+  if (track && controls && previous && next && playback && first && second) {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const interval = 4000;
+    let playing = !reducedMotion.matches;
+    let visible = false;
+    let direction = 1;
+    let timer: number | undefined;
+
+    const syncControls = () => {
+      const remaining = track.scrollWidth - track.clientWidth - track.scrollLeft;
+      previous.setAttribute("aria-disabled", String(track.scrollLeft < 1));
+      next.setAttribute("aria-disabled", String(remaining < 1));
+    };
+
+    const step = (direction: number) => {
+      const stride = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+      track.scrollBy({ left: direction * stride });
+    };
+
+    const syncTimer = () => {
+      window.clearInterval(timer);
+      if (!playing || !visible) return;
+
+      timer = window.setInterval(() => {
+        if (document.hidden || track.matches(":hover, :focus-within")) return;
+
+        if (next.getAttribute("aria-disabled") === "true") direction = -1;
+        if (previous.getAttribute("aria-disabled") === "true") direction = 1;
+        step(direction);
+      }, interval);
+    };
+
+    const syncPlayback = () => {
+      playback.dataset.playing = String(playing);
+      playback.setAttribute("aria-label", (playing ? playback.dataset.pauseLabel : playback.dataset.playLabel) ?? "");
+      syncTimer();
+    };
+
+    for (const button of [previous, next]) {
+      button.addEventListener("click", () => {
+        if (button.getAttribute("aria-disabled") === "true") return;
+
+        direction = Number(button.dataset.direction);
+        step(direction);
+        syncTimer();
+      });
+    }
+
+    playback.addEventListener("click", () => {
+      playing = !playing;
+      syncPlayback();
+    });
+    reducedMotion.addEventListener("change", () => {
+      if (!reducedMotion.matches) return;
+      playing = false;
+      syncPlayback();
+    });
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncTimer();
+    }, { threshold: 0.5 }).observe(track);
+
+    syncControls();
+    syncPlayback();
+    controls.hidden = false;
+    track.addEventListener("scroll", syncControls, { passive: true });
+    new ResizeObserver(syncControls).observe(track);
+  }
+</script>
+
+<style>
+  .roles {
+    padding: 23px 24px 26px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .roles-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .roles-header h3 {
+    margin: 0;
+  }
+
+  .role-controls {
+    display: flex;
+    gap: 6px;
+  }
+
+  .role-controls button {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: transparent;
+  }
+
+  .role-controls button:hover:not([aria-disabled="true"]) {
+    background: #edf0e7;
+  }
+
+  .role-controls button[aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .role-playback .pause-icon,
+  .role-playback[data-playing="true"] .play-icon {
+    display: none;
+  }
+
+  .role-playback[data-playing="true"] .pause-icon {
+    display: block;
+  }
+
+  .roles-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 36px) / 4);
+    gap: 12px;
+    margin: 0;
+    padding: 0 0 6px;
+    overflow-x: auto;
+    list-style: none;
+    scroll-snap-type: x mandatory;
+  }
+
+  .roles-grid:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .role {
+    margin: 0;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #f6f6ee;
+    scroll-snap-align: start;
+  }
+
+  h4 {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .name {
+    margin: 3px 0 8px;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 650;
+  }
+
+  .duty {
+    margin: 0;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  h4 + .duty {
+    margin-top: 8px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .roles-grid {
+      scroll-behavior: smooth;
+    }
+  }
+
+  @media (max-width: 780px) {
+    .roles-grid {
+      grid-auto-columns: calc((100% - 12px) / 2);
+    }
+  }
+
+  @media (max-width: 540px) {
+    .roles {
+      padding: 17px;
+    }
+
+    .roles-grid {
+      grid-auto-columns: 86%;
+    }
+  }
+</style>
